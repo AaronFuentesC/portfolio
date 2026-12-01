@@ -771,6 +771,151 @@ La administración de Apache Tomcat requiere mantener el servidor actualizado, a
 Aplicar estas recomendaciones permite reducir los riesgos de seguridad, facilitar la resolución de problemas y mejorar la estabilidad y disponibilidad de las aplicaciones desplegadas.
 
 
+## 7. Tomcat en contenedores (Docker)
+
+### 7.1. Descargar una imagen oficial de Tomcat
+
+Primero tenemos que comprobar que Docker esté instalado:
+
+```bash
+docker --version
+```
+
+![Comprobación descarga de docker](capturas/Apartado6/captura1.png)
+
+Una vez que esté instalado, vamos a descargar la imagen más reciente de Tomcat. Para ello vamos a ejecutar este comando:
+
+```bash
+docker pull tomcat:latest
+```
+
+Y dejamos que se descargue la imagen:
+
+**Captura 1: Descarga de la imagen de Tomcat**
+
+![Descarga de la imagen de Tomcat](capturas/Apartado6/captura2.png)
+
+Una vez que se termine de descargar, podemos ejecutar el comando `docker images` para comprobar que se haya descargado:
+
+```bash
+docker images
+```
+
+**Captura 2: Comprobación de la imagen descargada**
+
+![Comprobamos que se descarga la imagen](capturas/Apartado6/captura3.png)
+
+### 7.2. Montar aplicación de Tomcat
+
+Ahora vamos a crear tanto la carpeta como el archivo index de nuestra aplicación:
+
+```bash
+mkdir -p /usr/local/tomcat/webapps/ROOT
+nano /usr/local/tomcat/webapps/ROOT/index.html
+```
+
+En el archivo `index.html` voy a añadir el siguiente contenido:
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tomcat Docker</title>
+</head>
+<body>
+    <h1>Tomcat ejecutándose en Docker - Aarón Fuentes Casanova</h1>
+    <p>Esta aplicación web está alojada en un contenedor Docker.</p>
+</body>
+</html>
+```
+
+**Captura 3: Creación del directorio y del archivo index.html**
+
+![Creación del directorio y el index](capturas/Apartado6/captura4.png)
+
+**Captura 4: Contenido del archivo index.html**
+
+![Contenido del archivo index](capturas/Apartado6/captura5.png)
+
+Una vez que hemos hecho esto, vamos a crear el contenedor de Docker que aloja nuestra aplicación:
+
+```bash
+sudo docker run -d \
+    --name tomcat-prueba \
+    -p 8081:8080 \
+    -v /usr/local/tomcat/webapps:/usr/local/tomcat/webapps \
+    tomcat:latest
+```
+
+**Captura 5: Creación del contenedor Docker**
+
+![Creación del contenedor de Docker](capturas/Apartado6/captura6.png)
+
+Y ahora vamos a acceder a la aplicación mediante el navegador:
+
+**Captura 6: Acceso a la aplicación mediante el navegador**
+
+![Acceso a la aplicación web mediante el navegador](capturas/Apartado6/captura7.png)
+
+Como se puede ver, he accedido a través del puerto 8081, debido al mapeo de puertos que hemos hecho en el comando de creación del contenedor, y se visualiza la página de manera correcta.
+
+### 7.3. Diferencias entre Tomcat nativo y Tomcat en contenedor (Docker)
+
+| Característica | Tomcat nativo | Tomcat en Docker |
+|---|---|---|
+| Instalación | Se instala directamente en el sistema operativo. | Se ejecuta a partir de una imagen Docker. |
+| Gestión | Se gestiona normalmente mediante servicios del sistema, como `systemctl`. | Se gestiona mediante comandos de Docker. |
+| Configuración | Los archivos se encuentran en las rutas del sistema, como `/etc/tomcat10`. | La configuración puede estar dentro del contenedor o montada desde el host. |
+| Aislamiento | Comparte directamente el entorno del sistema operativo. | Dispone de aislamiento mediante las tecnologías de contenedores. |
+| Dependencias | Depende de las librerías, versiones y configuración del sistema anfitrión. | La imagen incorpora los componentes necesarios para ejecutar Tomcat, aunque sigue dependiendo del kernel y los recursos del anfitrión. |
+| Portabilidad | Puede requerir adaptar la instalación a otros sistemas. | Facilita trasladar el entorno entre sistemas compatibles con Docker. |
+| Despliegue | Se realiza utilizando las rutas y herramientas de la instalación local. | Se pueden montar aplicaciones mediante volúmenes o incorporarlas a imágenes. |
+| Actualización | Puede requerir actualizar el paquete y la instalación local. | Puede utilizarse una imagen nueva para crear un contenedor actualizado. |
+| Recursos | Utiliza directamente los recursos disponibles del sistema. | También utiliza los recursos del anfitrión, pero permite aplicar límites de recursos. |
+| Gestión de instancias | Se pueden configurar distintas instancias, pero requieren gestionar sus instalaciones y configuraciones. | Permite crear y gestionar múltiples contenedores de forma independiente. |
+| Eliminación | Desinstalar Tomcat puede implicar eliminar paquetes y configuraciones. | Se puede eliminar el contenedor sin borrar los archivos externos montados. |
+
+### 7.4. Ficha descriptiva de Tomcat en Docker
+
+#### Descripción
+
+Apache Tomcat en Docker permite ejecutar el servidor web dentro de un contenedor, utilizando una imagen que proporciona el entorno necesario para ejecutar las aplicaciones web Java.
+
+#### Imagen utilizada
+
+- Imagen: `tomcat:latest`
+- Origen: Docker Hub.
+- Puerto interno: 8080.
+- Puerto externo utilizado: 8081.
+
+#### Operaciones realizadas
+
+- Descarga de la imagen oficial mediante `docker pull`.
+- Creación de una aplicación HTML de prueba.
+- Montaje de la carpeta de aplicaciones mediante un volumen.
+- Creación y ejecución de un contenedor.
+- Acceso a la aplicación mediante el navegador.
+
+#### Ventajas observadas
+
+- Facilita la creación de entornos aislados.
+- Permite ejecutar Tomcat sin instalarlo directamente en el sistema anfitrión.
+- Facilita el despliegue y la portabilidad de aplicaciones.
+- Permite gestionar el servidor mediante comandos Docker.
+- Facilita la reutilización de imágenes.
+
+#### Limitaciones
+
+- Requiere tener Docker instalado y funcionando.
+- Es necesario conocer la gestión de contenedores, imágenes, volúmenes y puertos.
+- El contenedor sigue dependiendo de los recursos del sistema anfitrión.
+- Las imágenes y los contenedores requieren mantenimiento y actualizaciones.
+
+#### Captura de pantalla
+
+![Acceso a la aplicación web mediante el navegador](capturas/Apartado6/captura7.png)
+
 
 
 
