@@ -503,6 +503,170 @@ ps -ef | grep '[o]rg.apache.catalina.startup.Bootstrap'
 
 Como se puede ver, aparece el argumento `-Djava.security.manager`, por lo que ya está activado.
 
+## 5. Pruebas de rendimiento
+
+### 1. Medición inicial
+
+Para estas pruebas, voy a estar utilizando ApacheBench.
+
+ApacheBench es una herramienta de benchmarking HTTP que permite generar numerosas peticiones a un servidor y obtener métricas como solicitudes por segundo, tiempos de respuesta y porcentaje de errores.
+
+Lo primero es ver cómo instalarlo. Para instalarlo hay que ejecutar este comando:
+
+```bash
+sudo apt install apache2-utils
+```
+
+![Instalación de ApacheBench](capturas/Apartado5/captura1.png)
+
+En este caso ya lo tengo descargado, pero vamos a comprobarlo igualmente:
+
+```bash
+ab -V
+```
+
+![Comprobación de ApacheBench](capturas/Apartado5/captura2.png)
+
+Como se puede ver, ya está instalado ApacheBench correctamente.
+
+Una vez que lo tenemos instalado, vamos a realizar una prueba ejecutando este comando:
+
+```bash
+ab -n 1000 -c 10 http://localhost:8080/
+```
+
+Vamos a analizar cada parte del comando:
+
+- `-n 1000` significa que se van a realizar un total de 1000 peticiones HTTP.
+- `-c 10` significa que se van a mantener hasta 10 peticiones HTTP concurrentes.
+- `http://localhost:8080/` es la URL en la que se van a realizar las pruebas.
+
+Una vez que ejecutemos el comando, nos va a devolver una serie de resultados que podemos analizar.
+
+![Resultados de la primera prueba](capturas/Apartado5/captura3.png)
+
+Los valores más importantes son los siguientes:
+
+| Métrica | Qué indica | Valor |
+|---|---|---:|
+| Time taken for tests | Tiempo total empleado para completar la prueba | 1.052 segundos |
+| Complete requests | Número de peticiones completadas | 1000 |
+| Failed requests | Número de peticiones que han fallado | 0 |
+| Requests per second | Número de peticiones atendidas por segundo | 950.27 |
+| Time per request | Tiempo medio de respuesta, según el tipo de métrica que muestra ApacheBench | 10.523 ms |
+| Transfer rate | Velocidad de transferencia de datos | 719.20 kbytes/sec |
+| Percentage of the requests served within a certain time | Distribución de tiempos de respuesta y percentiles | ![Distribución de tiempos de respuesta y percentiles](capturas/Apartado5/captura4.png) |
+
+### 2. Modificación de configuración
+
+Ahora vamos a analizar la configuración de Tomcat. Para ello nos vamos a dirigir al archivo `server.xml`. Antes de modificarlo, realizaremos una copia:
+
+```bash
+sudo cp /etc/tomcat10/server.xml /etc/tomcat10/server.xml.bak
+```
+
+![Copia de seguridad de server.xml](capturas/Apartado5/captura5.png)
+
+Una vez que hemos hecho la copia, vamos a abrirlo y vamos a buscar la opción del conector que gestiona las peticiones HTTP:
+
+```bash
+sudo nano /etc/tomcat10/server.xml
+```
+
+![Acceso a server.xml](capturas/Apartado5/captura6.png)
+
+Vamos a realizar algunos cambios en este conector para realizar las pruebas:
+
+```xml
+<Connector
+    port="8080"
+    protocol="HTTP/1.1"
+    connectionTimeout="10000"
+    maxThreads="300"
+    maxConnections="10000"
+    acceptCount="200"
+    redirectPort="8443" />
+```
+
+![Modificación del conector HTTP](capturas/Apartado5/captura7.png)
+
+En este caso, lo que hemos añadido o modificado es:
+
+- `maxThreads="300"`: permite disponer de hasta 300 hilos para atender peticiones.
+- `maxConnections="10000"`: amplía el número de conexiones que pueden ser gestionadas por el conector.
+- `acceptCount="200"`: aumenta la capacidad de la cola de espera de conexiones cuando todos los hilos disponibles están ocupados.
+- `connectionTimeout="10000"`: establece un tiempo de espera de 10 segundos asociado a determinadas fases de la conexión.
+
+Una vez que hemos añadido estos cambios, vamos a reiniciar el servidor para que se apliquen:
+
+```bash
+sudo systemctl restart tomcat10
+```
+
+### 3. Segunda medición
+
+Vamos a ejecutar la misma prueba una vez que hemos realizado los cambios:
+
+```bash
+ab -n 1000 -c 10 http://localhost:8080/
+```
+
+![Resultados de la segunda prueba](capturas/Apartado5/captura8.png)
+
+Los valores obtenidos son los siguientes:
+
+| Métrica | Qué indica | Valor |
+|---|---|---:|
+| Time taken for tests | Tiempo total empleado para completar la prueba | 1.250 segundos |
+| Complete requests | Número de peticiones completadas | 1000 |
+| Failed requests | Número de peticiones que han fallado | 0 |
+| Requests per second | Número de peticiones atendidas por segundo | 799.91 |
+| Time per request | Tiempo medio de respuesta, según el tipo de métrica que muestra ApacheBench | 12.501 ms |
+| Transfer rate | Velocidad de transferencia de datos | 605.40 kbytes/sec |
+| Percentage of the requests served within a certain time | Distribución de tiempos de respuesta y percentiles | ![Distribución de tiempos de respuesta y percentiles prueba 2](capturas/Apartado5/captura9.png) |
+
+### 4. Comparación
+
+Voy a volver a poner ambas tablas en este apartado para así no tener que volver a un punto anterior del documento.
+
+#### Primera prueba
+
+| Métrica | Qué indica | Valor |
+|---|---|---:|
+| Time taken for tests | Tiempo total empleado para completar la prueba | 1.052 segundos |
+| Complete requests | Número de peticiones completadas | 1000 |
+| Failed requests | Número de peticiones que han fallado | 0 |
+| Requests per second | Número de peticiones atendidas por segundo | 950.27 |
+| Time per request | Tiempo medio de respuesta, según el tipo de métrica que muestra ApacheBench | 10.523 ms |
+| Transfer rate | Velocidad de transferencia de datos | 719.20 kbytes/sec |
+| Percentage of the requests served within a certain time | Distribución de tiempos de respuesta y percentiles | ![Distribución de tiempos de respuesta y percentiles](capturas/Apartado5/captura4.png) |
+
+#### Segunda prueba
+
+| Métrica | Qué indica | Valor |
+|---|---|---:|
+| Time taken for tests | Tiempo total empleado para completar la prueba | 1.250 segundos |
+| Complete requests | Número de peticiones completadas | 1000 |
+| Failed requests | Número de peticiones que han fallado | 0 |
+| Requests per second | Número de peticiones atendidas por segundo | 799.91 |
+| Time per request | Tiempo medio de respuesta, según el tipo de métrica que muestra ApacheBench | 12.501 ms |
+| Transfer rate | Velocidad de transferencia de datos | 605.40 kbytes/sec |
+| Percentage of the requests served within a certain time | Distribución de tiempos de respuesta y percentiles | ![Distribución de tiempos de respuesta y percentiles prueba 2](capturas/Apartado5/captura9.png) |
+
+Como se puede ver, hay varios valores que han cambiado, como puede ser el tiempo total empleado para completar la prueba, ya que en la segunda prueba se ha tardado más en completar la prueba. El número de peticiones atendidas por segundo es más bajo, al igual que sube el tiempo medio de respuesta y baja la velocidad de transferencia de datos.
+
+Viendo esto, cualquiera podría decir que la configuración que hemos aplicado ha hecho que el servidor vaya más lento. Sin embargo, para realmente comprobar que estas pruebas se están realizando de manera correcta, habría que realizarla varias veces, porque los resultados pueden variar dependiendo de diferentes factores.
+
+Por ejemplo, he vuelto a ejecutar la prueba una tercera vez con la misma configuración y he obtenido valores completamente diferentes:
+
+![Resultados de la tercera prueba](capturas/Apartado5/captura10.png)
+
+Como se puede ver en esta prueba, ha tardado menos que las dos anteriores, al tardar solo 0.866 segundos en realizarse.
+
+Para comprobar realmente la veracidad de estas pruebas habría que realizar varias pruebas en diferentes momentos y con valores distintos, para comprobar en qué casos se desenvuelve mejor el servidor cuando cambiamos la configuración.
+
+De todas formas, lo que hemos visto ha sido cómo realizar estas pruebas de manera bastante sencilla, por lo que ver que funciona y comprobar los resultados obtenidos, además de poder cambiar la configuración del servidor, es suficiente.
+
 
 
 
