@@ -76,7 +76,7 @@ Estas carpetas forman parte de la estructura lógica de Tomcat, pero no tienen p
 
 En mi caso, la carpeta `/etc/tomcat10` contiene los siguientes ficheros:
 
-![Directorio Apache](capturas/captura1DirectorioApache.png)
+![Directorio Apache](capturas/Apartado1/captura1DirectorioApache.png)
 
 Si quieres ver donde se encuentran las carpetas, puedes ejecutar el comando `dpkg -L tomcat10`.
 
@@ -127,11 +127,11 @@ En Apache Tomcat, dentro del directorio `conf/`, se encuentran los principales a
 
 Los ficheros de documentación se encuentran en la siguiente ruta: 
 
-![Captura de los ficheros de configuración](capturas/captura2DirectorioConf.png)
+![Captura de los ficheros de configuración](capturas/Apartado2/captura1DirectorioConf.png)
 
 Aunque en la instalación de tomcat que tengo yo, esta carpeta es un enlace simbólico de la carpeta /etc/tomcat10 como se puede ver en la siguiente captura:
 
-![Captura del enlace simbólico](capturas/captura3EnlaceSimbolico.png)
+![Captura del enlace simbólico](capturas/Apartado2/captura2EnlaceSimbolico.png)
 
 
 #### 2.1 conf/server.xml
