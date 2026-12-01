@@ -210,6 +210,88 @@ Es el archivo que permite establecer configuraciones relacionadas con el context
 
 **Conclusión:** `server.xml` configura el servidor completo, mientras que `web.xml` y `context.xml` están relacionados con el comportamiento de las aplicaciones web. Por su parte, `tomcat-users.xml` se centra en la gestión de usuarios y permisos.
 
+## 3. Integración con servidor web
+
+### 1. Comprobar que Apache esté instalado
+
+Para integrar Apache Tomcat con un servidor web, en este caso Apache HTTP Server, primero debemos comprobar que Apache esté instalado en el sistema.
+
+Para ello, ejecutamos el siguiente comando:
+
+```bash
+apache2 -v
+```
+
+Como se puede comprobar en la siguiente captura, Apache ya está instalado debido a las prácticas que hemos realizado anteriormente.
+
+![Comprobación de Apache](capturas/Apartado3/captura1.png)
+
+### 2. Configurar un reverse proxy hacia Tomcat
+
+En este caso, vamos a configurar un reverse proxy desde Apache hasta Tomcat. Primero vamos a activar los módulos de Apache necesarios:
+
+```bash
+sudo a2enmod proxy
+sudo a2enmod proxy_http
+```
+
+![Activación de módulos](capturas/Apartado3/captura2.png)
+
+Una vez que los hemos activado, reiniciamos el servidor y comprobamos que estén activados:
+
+```bash
+sudo systemctl restart apache2
+sudo apache2ctl -M | grep proxy
+```
+
+![Comprobación de módulos](capturas/Apartado3/captura3.png)
+
+Ahora vamos a proceder a configurar el reverse proxy. Para ello, vamos a modificar el archivo de la página inicial de Apache:
+
+```bash
+sudo nano /etc/apache2/sites-available/000-default.conf
+```
+
+![Edición del archivo de configuración](capturas/Apartado3/captura4.png)
+
+Y vamos a añadir las siguientes líneas dentro del bloque `<VirtualHost *:80>`:
+
+```apache
+ProxyPass /HolaMundo http://localhost:8080/HolaMundo
+ProxyPassReverse /HolaMundo http://localhost:8080/HolaMundo
+```
+
+El `ProxyPass` redirige las peticiones que llegan a `/HolaMundo` hacia Tomcat y el `ProxyPassReverse` modifica las cabeceras para que las redirecciones funcionen correctamente a través del proxy.
+
+Una vez hechos los cambios, vamos a comprobar que la sintaxis sea correcta:
+
+```bash
+sudo apache2ctl configtest
+```
+
+![Comprobación de sintaxis](capturas/Apartado3/captura5.png)
+
+Y después reiniciamos el servidor con el comando:
+
+```bash
+sudo systemctl restart apache2
+```
+
+Ahora comprobamos que podemos acceder a la página web desde Apache de la manera correcta.
+
+![Acceso a través de Apache](capturas/Apartado3/captura6.png)
+
+Como se puede ver, se visualiza correctamente. La diferencia está en la ruta, ya que con Tomcat utilizaba el puerto 8080 y con Apache utilizo el puerto 80.
+
+De todas formas, si lo comprobamos desde la consola, podemos comprobar que ambos servicios funcionan de manera correcta:
+
+```bash
+curl -I http://localhost/HolaMundo/
+curl -I http://localhost:8080/HolaMundo/
+```
+
+![Comprobación mediante curl](capturas/Apartado3/captura7.png)
+
 
 
 
