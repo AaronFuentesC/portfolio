@@ -134,7 +134,7 @@ Aunque en la instalación de tomcat que tengo yo, esta carpeta es un enlace simb
 ![Captura del enlace simbólico](capturas/captura3EnlaceSimbolico.png)
 
 
-#### 1. conf/server.xml
+#### 2.1 conf/server.xml
 
 Es el archivo de configuración principal de Tomcat. Define la estructura y el funcionamiento general del servidor, así como los servicios y conectores que utiliza para recibir peticiones.
 
@@ -149,7 +149,7 @@ Es el archivo de configuración principal de Tomcat. Define la estructura y el f
 
 **Ejemplo:** modificar el puerto HTTP en el que escucha Tomcat, que normalmente es el `8080`.
 
-#### 2. conf/web.xml
+#### 2.2 conf/web.xml
 
 Es el archivo de configuración general de las aplicaciones web desplegadas en Tomcat. Establece valores y comportamientos predeterminados que pueden aplicarse a todas las aplicaciones, salvo que estas tengan su propia configuración.
 
@@ -164,7 +164,7 @@ Es el archivo de configuración general de las aplicaciones web desplegadas en T
 
 **Ejemplo:** establecer que las sesiones de las aplicaciones web expiren después de 30 minutos de inactividad.
 
-#### 3. conf/tomcat-users.xml
+#### 2.3 conf/tomcat-users.xml
 
 Es el archivo encargado de gestionar los usuarios y sus roles dentro de Tomcat. Se utiliza principalmente para controlar el acceso a herramientas administrativas como Manager y Host Manager.
 
@@ -185,7 +185,7 @@ Algunos roles habituales son:
 
 **Importante:** es recomendable utilizar contraseñas seguras y no conceder permisos administrativos innecesarios.
 
-#### 4. conf/context.xml
+#### 2.4 conf/context.xml
 
 Es el archivo que permite establecer configuraciones relacionadas con el contexto de las aplicaciones web. Puede utilizarse para definir comportamientos comunes a todas las aplicaciones desplegadas en Tomcat.
 
@@ -199,7 +199,7 @@ Es el archivo que permite establecer configuraciones relacionadas con el context
 
 **Ejemplo:** configurar un recurso de conexión a una base de datos para que las aplicaciones puedan utilizarlo.
 
-#### 5. Tabla resumen
+#### 2.5 Tabla resumen
 
 | Archivo | Función principal |
 |---|---|
