@@ -669,4 +669,108 @@ De todas formas, lo que hemos visto ha sido cómo realizar estas pruebas de mane
 
 
 
+## 6. Recomendaciones de administración
+
+Para garantizar el correcto funcionamiento, la seguridad y el rendimiento de un servidor Apache Tomcat, es importante seguir una serie de buenas prácticas de administración. Estas recomendaciones permiten prevenir posibles problemas, facilitar el mantenimiento del servidor y asegurar que las aplicaciones desplegadas funcionen correctamente.
+
+### 6.1. Mantener Tomcat y Java actualizados
+
+Es recomendable mantener tanto Apache Tomcat como Java actualizados a versiones que reciban soporte y actualizaciones de seguridad. Las actualizaciones permiten corregir vulnerabilidades, solucionar errores y mejorar el rendimiento del servidor.
+
+Antes de realizar una actualización, es aconsejable comprobar la compatibilidad de las aplicaciones desplegadas con la nueva versión y realizar pruebas en un entorno de desarrollo o pruebas.
+
+### 6.2. Realizar copias de seguridad
+
+Es importante realizar copias de seguridad periódicas de los archivos de configuración y de las aplicaciones desplegadas.
+
+Entre los elementos que conviene respaldar se encuentran:
+
+- Los archivos de configuración, como `server.xml`, `web.xml`, `tomcat-users.xml` y `context.xml`.
+- Las aplicaciones desplegadas y sus archivos WAR.
+- Los certificados y almacenes de claves utilizados para HTTPS.
+- Los datos de las aplicaciones, especialmente si se encuentran almacenados en el propio servidor.
+
+Estas copias permiten restaurar la configuración o las aplicaciones en caso de errores, fallos del sistema o modificaciones incorrectas.
+
+### 6.3. Aplicar medidas de seguridad
+
+La seguridad debe ser una de las prioridades durante la administración de Tomcat. Para reducir los posibles riesgos, se recomienda:
+
+- Ejecutar Tomcat con un usuario del sistema que tenga únicamente los permisos necesarios, evitando utilizar el usuario `root`.
+- Utilizar contraseñas seguras para los usuarios de administración.
+- Restringir el acceso a las aplicaciones Manager y Host Manager a usuarios autorizados y, cuando sea posible, a direcciones IP de confianza.
+- Eliminar o deshabilitar aplicaciones que no sean necesarias, como las aplicaciones de ejemplos o documentación, en servidores de producción.
+- Utilizar HTTPS para proteger las comunicaciones entre los clientes y el servidor.
+- Configurar un firewall para permitir únicamente las conexiones necesarias.
+
+### 6.4. Supervisar los logs del servidor
+
+Los registros o logs permiten conocer el comportamiento del servidor y detectar posibles problemas.
+
+Tomcat dispone de registros que permiten consultar información sobre el funcionamiento del servidor, errores, accesos y problemas relacionados con las aplicaciones.
+
+En Ubuntu, los registros pueden consultarse habitualmente en `/var/log/tomcat10/`, aunque su ubicación puede variar dependiendo de la instalación y de la configuración utilizada.
+
+Es recomendable revisar periódicamente los logs para:
+
+- Detectar errores durante la ejecución de las aplicaciones.
+- Identificar problemas de conexión o configuración.
+- Detectar posibles intentos de acceso no autorizado.
+- Comprobar el comportamiento del servidor ante determinadas cargas de trabajo.
+
+También es importante evitar que los registros ocupen demasiado espacio en disco, utilizando mecanismos de rotación y eliminación de logs antiguos.
+
+### 6.5. Controlar el consumo de recursos
+
+Es recomendable supervisar el consumo de recursos del servidor, especialmente la memoria RAM, CPU, conexiones y espacio en disco.
+
+Tomcat permite ajustar diferentes parámetros de configuración, como `maxThreads`, `maxConnections` y `acceptCount`, para adaptar su funcionamiento a las necesidades de las aplicaciones y a los recursos disponibles.
+
+Sin embargo, estos valores no deben modificarse de manera arbitraria. Es aconsejable realizar pruebas de rendimiento y analizar los resultados antes de aplicar cambios definitivos.
+
+También se debe controlar el consumo de memoria de Java y establecer límites adecuados cuando sea necesario.
+
+### 6.6. Gestionar correctamente las aplicaciones desplegadas
+
+Durante la administración de Tomcat, es importante mantener un control sobre las aplicaciones desplegadas y su estado.
+
+Se recomienda:
+
+- Comprobar que las aplicaciones funcionan correctamente después de su despliegue.
+- Evitar desplegar aplicaciones que no sean necesarias.
+- Realizar pruebas antes de actualizar aplicaciones en producción.
+- Mantener copias de las versiones anteriores de las aplicaciones para facilitar una posible recuperación.
+- Evitar modificar directamente los archivos de una aplicación desplegada sin conocer las consecuencias de dichos cambios.
+
+### 6.7. Planificar el mantenimiento del servidor
+
+El mantenimiento periódico permite prevenir problemas y mantener el servidor en buenas condiciones.
+
+Entre las tareas de mantenimiento recomendadas se encuentran:
+
+- Revisar periódicamente la configuración del servidor.
+- Comprobar el estado del servicio Tomcat.
+- Revisar los logs y posibles errores.
+- Verificar el espacio disponible en disco.
+- Comprobar las actualizaciones disponibles.
+- Revisar los permisos de archivos y directorios.
+- Realizar pruebas después de cualquier modificación importante.
+
+En caso de realizar cambios en la configuración, es recomendable comprobar previamente que los archivos modificados no contienen errores y reiniciar el servicio únicamente cuando sea necesario.
+
+### 6.8. Documentar los cambios realizados
+
+Es recomendable mantener una documentación de los cambios realizados en la configuración del servidor, incluyendo los parámetros modificados, la fecha del cambio y el motivo por el que se realizó.
+
+Esta documentación facilita la administración, permite identificar modificaciones que puedan haber provocado problemas y ayuda a otros administradores a comprender la configuración del servidor.
+
+### Conclusión
+
+La administración de Apache Tomcat requiere mantener el servidor actualizado, aplicar medidas de seguridad, realizar copias de seguridad, supervisar los registros y controlar el consumo de recursos.
+
+Aplicar estas recomendaciones permite reducir los riesgos de seguridad, facilitar la resolución de problemas y mejorar la estabilidad y disponibilidad de las aplicaciones desplegadas.
+
+
+
+
 
