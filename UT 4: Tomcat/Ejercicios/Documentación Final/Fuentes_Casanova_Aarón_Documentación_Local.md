@@ -292,6 +292,217 @@ curl -I http://localhost:8080/HolaMundo/
 
 ![Comprobación mediante curl](capturas/Apartado3/captura7.png)
 
+## 4. Seguridad aplicada
+
+### 1. Definir roles y usuarios en tomcat-users.xml
+
+Primero tenemos que dirigirnos a la carpeta en la que se encuentra el archivo `tomcat-users.xml`. Normalmente suele ser `/etc/tomcat10`:
+
+```bash
+cd /etc/tomcat10
+ls
+```
+
+![Comprobación del directorio de configuración](capturas/Apartado4/captura1.png)
+
+Dentro de este fichero vamos a añadir las siguientes líneas entre las etiquetas `tomcat-users`:
+
+```xml
+<role rolename="manager-gui"/>
+
+<user username="admin"
+      password="MiPassword123"
+      roles="manager-gui"/>
+```
+
+![Configuración de usuarios y roles](capturas/Apartado4/captura2.png)
+
+Una vez que añadimos estas líneas, tenemos que reiniciar Tomcat con el comando:
+
+```bash
+sudo systemctl restart tomcat10
+```
+
+### 2. Restringir acceso al Manager
+
+Para esto vamos a necesitar instalar el siguiente paquete de Tomcat:
+
+```bash
+sudo apt install tomcat10-admin
+```
+
+![Instalación del paquete de administración](capturas/Apartado4/captura3.png)
+
+En este caso ya lo tenía instalado.
+
+Ahora vamos a comprobar las restricciones para acceder al panel administrativo. Para ello entramos al archivo `manager.xml` que está dentro de la carpeta `/etc/tomcat10/Catalina/localhost`:
+
+```bash
+sudo nano /etc/tomcat10/Catalina/localhost/manager.xml
+```
+
+Vamos a restringir el acceso de tal forma que solo se pueda acceder desde este mismo equipo:
+
+```xml
+<Context docBase="/usr/share/tomcat10-admin/manager"
+         antiResourceLocking="false"
+         privileged="true">
+
+    <Valve className="org.apache.catalina.valves.RemoteAddrValve"
+           allow="127.0.0.1|::1"/>
+
+</Context>
+```
+
+![Restricción del acceso al Manager](capturas/Apartado4/captura4.png)
+
+Ahora vamos a comprobar que la autenticación funcione de manera correcta:
+
+![Comprobación de autenticación](capturas/Apartado4/captura5.png)
+
+Como se puede ver, a la hora de intentar acceder al Manager, nos pide el usuario y la contraseña.
+
+Si ponemos nuestro usuario, comprobamos que podemos acceder correctamente:
+
+![Acceso al Manager](capturas/Apartado4/captura6.png)
+
+### 3. Configurar HTTPS con un keystore y un conector SSL
+
+Primero comprobamos que esté instalado `keytool` para poder generar el certificado:
+
+```bash
+keytool -help
+```
+
+![Comprobación de keytool](capturas/Apartado4/captura7.png)
+
+Ahora vamos a generar el certificado:
+
+```bash
+sudo keytool -genkeypair \
+    -alias tomcat \
+    -keyalg RSA \
+    -keysize 2048 \
+    -storetype PKCS12 \
+    -keystore /etc/tomcat10/keystore.p12 \
+    -validity 3650
+```
+
+![Generación del certificado](capturas/Apartado4/captura8.png)
+
+Insertamos los datos que queramos:
+
+![Introducción de los datos del certificado](capturas/Apartado4/captura9.png)
+
+Y ahora comprobamos que se haya generado correctamente:
+
+```bash
+sudo ls -l /etc/tomcat10/keystore.p12
+```
+
+![Comprobación del certificado](capturas/Apartado4/captura10.png)
+
+Como Tomcat tiene que acceder al certificado, vamos a asignarle los permisos correspondientes:
+
+```bash
+sudo ls -l /etc/tomcat10/keystore.p12
+sudo chown tomcat:tomcat /etc/tomcat10/keystore.p12
+sudo chmod 640 /etc/tomcat10/keystore.p12
+```
+
+![Asignación de permisos al certificado](capturas/Apartado4/captura11.png)
+
+Vamos a ejecutar estos dos comandos para ello.
+
+Ahora vamos a configurar el conector SSL en Tomcat. Para ello tenemos que acceder al archivo `server.xml` que está dentro de la carpeta `/etc/tomcat10`:
+
+```bash
+sudo nano /etc/tomcat10/server.xml
+```
+
+![Acceso a server.xml](capturas/Apartado4/captura12.png)
+
+En este archivo vamos a bajar hasta encontrar la etiqueta `Connector` y justo después vamos a añadir lo siguiente:
+
+```xml
+<Connector port="8443"
+           protocol="org.apache.coyote.http11.Http11NioProtocol"
+           SSLEnabled="true">
+
+    <SSLHostConfig>
+        <Certificate
+            certificateKeystoreFile="/etc/tomcat10/keystore.p12"
+            certificateKeystorePassword="MiPassword"
+            certificateKeystoreType="PKCS12"
+            type="RSA"/>
+    </SSLHostConfig>
+
+</Connector>
+```
+
+![Configuración del conector SSL](capturas/Apartado4/captura13.png)
+
+Donde `certificateKeystorePassword` es la contraseña que hemos utilizado para generar el certificado. Después de añadir estas líneas, tenemos que reiniciar el servidor Tomcat10.
+
+```bash
+sudo systemctl restart tomcat10
+```
+
+Y ahora si vamos al navegador podemos comprobar que se puede acceder mediante HTTPS:
+
+```text
+https://localhost:8443
+```
+
+![Comprobación del acceso HTTPS](capturas/Apartado4/captura14.png)
+
+Como se puede comprobar aquí, podemos acceder a Tomcat mediante HTTPS. Al utilizar un certificado autofirmado, el navegador puede mostrar una advertencia de seguridad, ya que el certificado no ha sido emitido por una autoridad certificadora reconocida.
+
+### 4. Activar Security Manager
+
+Ahora vamos a proceder a activar el Security Manager.
+
+El Java Security Manager es un mecanismo de seguridad que permite controlar y restringir las operaciones que pueden realizar las aplicaciones Java durante su ejecución. En Tomcat, se utiliza para limitar los permisos de las aplicaciones web mediante archivos de políticas, controlando aspectos como el acceso a archivos, las conexiones de red, la ejecución de procesos y la modificación de propiedades del sistema.
+
+Su principal objetivo es mejorar el aislamiento entre aplicaciones y reducir los posibles daños que podría provocar una aplicación vulnerable o maliciosa. Sin embargo, requiere una configuración adecuada, ya que una restricción excesiva puede impedir el funcionamiento normal de algunas aplicaciones.
+
+Java lo declaró obsoleto desde la versión 17 y lo deshabilitó definitivamente en Java 24. Sin embargo, como mi instalación utiliza la versión 21 de Java, vamos a poder activarlo.
+
+Primero vamos a hacer una copia de seguridad por si ocurre algún problema:
+
+```bash
+sudo cp /etc/default/tomcat10 /etc/default/tomcat10.bak
+```
+
+![Copia de seguridad de la configuración](capturas/Apartado4/captura15.png)
+
+Una vez realizado, vamos a proceder a activar el Security Manager. Para ello vamos a entrar al archivo `tomcat10` dentro de la carpeta `/etc/default`:
+
+```bash
+sudo nano /etc/default/tomcat10
+```
+
+![Edición de la configuración de Tomcat](capturas/Apartado4/captura16.png)
+
+Y vamos a descomentar la siguiente línea:
+
+```bash
+SECURITY_MANAGER=true
+```
+
+![Activación del Security Manager](capturas/Apartado4/captura17.png)
+
+Una vez que hemos hecho eso, vamos a reiniciar el servidor y vamos a comprobar si Java ha arrancado con el Security Manager. Para ello vamos a ejecutar el siguiente comando:
+
+```bash
+sudo systemctl restart tomcat10
+ps -ef | grep '[o]rg.apache.catalina.startup.Bootstrap'
+```
+
+![Comprobación del Security Manager](capturas/Apartado4/captura18.png)
+
+Como se puede ver, aparece el argumento `-Djava.security.manager`, por lo que ya está activado.
+
 
 
 
